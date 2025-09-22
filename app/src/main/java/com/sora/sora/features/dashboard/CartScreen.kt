@@ -72,11 +72,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun CartScreen(isBackButton : Boolean = false) {
 
-    // Initialize controller
-    val controller = remember { CartController() }
     // Observe the state of cart being empty and refreshing
-    val isCartEmpty by controller.isEmptyStateTrue.collectAsState()
-    val isRefreshing by controller.isRefreshing.collectAsState()
+    val isCartEmpty by CartController.isEmptyStateTrue.collectAsState()
+    val isRefreshing by CartController.isRefreshing.collectAsState()
 
     // Pull-to-refresh state
     val scope = rememberCoroutineScope()
@@ -84,7 +82,7 @@ fun CartScreen(isBackButton : Boolean = false) {
         refreshing = isRefreshing,
         onRefresh = {
             scope.launch {
-                controller.refreshCart()
+                CartController.refreshCart()
             }
         }
     )
@@ -174,12 +172,17 @@ fun CartScreen(isBackButton : Boolean = false) {
         paddingValues ->
         Box{
 
-            if (isBackButton||isCartEmpty)  CartScreenMainView(controller)
-            else  EmptyCartScreen(
-                onShop = {
-                            GlobalController.updateSelectedIndex(0)
-                            navController.navigate(Dest.DashBoardScreen::class.toRoute())
-                        })
+            if (isCartEmpty) {
+                EmptyCartScreen(
+                    onShop = {
+                        GlobalController.updateSelectedIndex(0)
+                        navController.navigate(Dest.DashBoardScreen::class.toRoute())
+                    }
+                )
+            } else {
+                CartScreenMainView()
+            }
+
 
             PullRefreshIndicator(
                 refreshing = isRefreshing,
@@ -195,7 +198,7 @@ fun CartScreen(isBackButton : Boolean = false) {
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun CartScreenMainView(controller: CartController ) {
+fun CartScreenMainView() {
 
     var cartItems by remember {
         mutableStateOf(
@@ -271,17 +274,17 @@ fun CartScreenMainView(controller: CartController ) {
                         }
                     },
                     onDelete = { i ->
-                        cartItems = cartItems.toMutableList().apply {
-                            if(cartItems.size == 1){
+                        cartItems = cartItems.toMutableList().also {
+                            it.removeAt(i)
+                            if (it.isEmpty()) {
                                 scope.launch {
-                                    controller.updateIsEmptyStateTrue()
-
-                                    Log.d("MyTag", "------------////--${controller.isEmptyStateTrue.value}: ")
+                                    CartController.setEmptyState(true)
+                                    Log.d("MyTag", "Cart is now empty -> ${CartController.isEmptyStateTrue.value}")
                                 }
                             }
-                            removeAt(i)
                         }
                     }
+
                 )
             }
 

@@ -311,7 +311,7 @@ fun AddNewAddressScreen() {
                 onItemSelected = { governorate = it },
                 expanded = expandedGov,
                 onExpandChanged = { expandedGov = it },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().background(color = Color.White)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -410,9 +410,16 @@ fun CustomDropdown(
     onExpandChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier) {
+    Box(
+        modifier = Modifier.background(color = Color.White)
+    ) {
         ExposedDropdownMenuBox(
             expanded = expanded,
+//            modifier = Modifier
+//                .background(color = Color.White)
+//                .clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier
+                .background(Color.White, shape = RoundedCornerShape(12.dp)), // ✅ force white background
             onExpandedChange = { onExpandChanged(!expanded) } // Toggle dropdown on click
         ) {
             TextField(
@@ -453,21 +460,23 @@ fun CustomDropdown(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
+
                 ),
             )
 
             // Dropdown items
             ExposedDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { onExpandChanged(false) }
+                onDismissRequest = { onExpandChanged(false) },
+                modifier = Modifier.background(Color.White)
             ) {
                 items.forEach { item ->
                     DropdownMenuItem(
                         text = {
                             CustomMontserratText(
                                 text = item,
-                                color = PrimaryColor,
-                                fontSize = 16.sp
+                                color = Color.Black,
+                                fontSize = 14.sp
                             )
                         },
                         onClick = {
