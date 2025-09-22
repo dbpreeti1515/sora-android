@@ -92,14 +92,19 @@ fun AddToCartBottomSheet() {
                     showSortSheet = false
                 }
             },
+            windowInsets = WindowInsets(0, 0, 0, 0),
+            dragHandle = null,
             sheetState = sortSheetState,
-            modifier = Modifier.defaultMinSize(),
+            modifier = Modifier
+                .defaultMinSize()
+            ,
             containerColor = Color.White
         )  {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp)
+                    .fillMaxWidth()
+                    .padding(bottom = 70.dp, top = 16.dp)
                     .padding(horizontal = 16.dp)
             ) {
                 // Header Row

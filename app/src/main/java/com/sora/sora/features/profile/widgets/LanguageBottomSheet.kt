@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -52,10 +55,16 @@ fun LanguageSelectionBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Color.White,
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        dragHandle = null,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp) // optional rounded corners
     ) {
         Column(
             modifier = Modifier.padding(horizontal = hFactor(24), vertical = vFactor(0))
+                .padding(
+                    bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
+                    top = 16.dp
+                )
         ) {
             Row (
                 modifier = Modifier.fillMaxWidth(),

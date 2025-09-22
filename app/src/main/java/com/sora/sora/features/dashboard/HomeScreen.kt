@@ -244,12 +244,11 @@ fun BannerSlider(
         R.drawable.img_temp_slider
     )
 
-
     val pagerState = rememberPagerState() // accompanist
     LaunchedEffect(pagerState) {
         while (true) {
             if (!pagerState.isScrollInProgress) {
-                delay(65_000) // wait longer before advancing
+                delay(4000) // wait longer before advancing
                 if (!pagerState.isScrollInProgress) {
                     val nextPage = (pagerState.currentPage + 1) % bannerImages.size
                     pagerState.animateScrollToPage(nextPage) // no animationSpec here

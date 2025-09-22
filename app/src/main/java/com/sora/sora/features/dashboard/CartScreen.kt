@@ -1,6 +1,7 @@
 package com.sora.sora.features.dashboard
 
 import EmptyCartScreen
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -173,7 +174,7 @@ fun CartScreen(isBackButton : Boolean = false) {
         paddingValues ->
         Box{
 
-            if (isBackButton||isCartEmpty)  CartScreenMainView()
+            if (isBackButton||isCartEmpty)  CartScreenMainView(controller)
             else  EmptyCartScreen(
                 onShop = {
                             GlobalController.updateSelectedIndex(0)
@@ -194,7 +195,7 @@ fun CartScreen(isBackButton : Boolean = false) {
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun CartScreenMainView() {
+fun CartScreenMainView(controller: CartController ) {
 
     var cartItems by remember {
         mutableStateOf(
@@ -217,6 +218,10 @@ fun CartScreenMainView() {
     val discountAmount = subtotal * discountPercent / 100
     val totalAmount = subtotal - discountAmount + deliveryCharges + otherCharges
     val itemCount = cartItems.sumOf { it.quantity }
+
+
+
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
@@ -267,6 +272,13 @@ fun CartScreenMainView() {
                     },
                     onDelete = { i ->
                         cartItems = cartItems.toMutableList().apply {
+                            if(cartItems.size == 1){
+                                scope.launch {
+                                    controller.updateIsEmptyStateTrue()
+
+                                    Log.d("MyTag", "------------////--${controller.isEmptyStateTrue.value}: ")
+                                }
+                            }
                             removeAt(i)
                         }
                     }
@@ -309,12 +321,20 @@ fun CartScreenMainView() {
                     textAlign = TextAlign.Start
                 )
 
-                //hey chatgpt i wnat row at the center of the box
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(70.dp)
                         .clip(RoundedCornerShape(20.dp))
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onPress = { /* Unused */ },
+                                onTap = {
+                                    navController.navigate(Dest.MyAddressScreen::class.toRoute())
+                                }
+                            )
+                        }
                         .background(LightBrown),
                     contentAlignment = Alignment.Center // Centers Row both horizontally & vertically
                 ) {
@@ -431,15 +451,17 @@ fun CartScreenMainView() {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    CustomMontserratText(
                         text = "Total Amount",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
+                        color = Color.Black
                     )
-                    Text(
+                    CustomMontserratText(
                         text = "KD %.3f".format(totalAmount),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
+                        color = Color.Black
                     )
                 }
 
