@@ -628,7 +628,7 @@ fun ItemSlider(
             Box(
                 modifier = Modifier
                     .padding(8.dp)
-                    .size(40.dp)
+                    .size(60.dp)
 //                    .background(IconBackgroundColor, CircleShape)
                     .align(Alignment.TopStart)
                     .clickable(
@@ -640,14 +640,14 @@ fun ItemSlider(
                         interactionSource = remember { MutableInteractionSource() },
 
                     ) {
-                        //                            onFavorite()
+                        //   onFavorite()
                     },
                 contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_full_screen),
                     contentDescription = null,
-                    modifier = Modifier.padding(1.dp).size(iconSize)
+                    modifier = Modifier.padding(1.dp).size(iconSize+7.dp)
                 )
             }
 

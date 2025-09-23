@@ -77,7 +77,7 @@ fun NewPasswordScreen(
                 AppTextFieldWithSuffix(
                     value = passwordController,
                     onValueChange = { passwordController = it },
-                    placeholder = "Your new password",
+                    placeholder = "Your New Password",
                     isPassword = true,  // Set to true for password field
                     modifier = Modifier.fillMaxWidth()
                 )

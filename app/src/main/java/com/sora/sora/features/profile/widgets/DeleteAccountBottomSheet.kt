@@ -4,9 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -35,11 +38,18 @@ fun DeleteAccountBottomSheet(
 
         onDismissRequest = onDismiss,
 
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        dragHandle = null,
+
         containerColor = Color.White,
     ) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
+                .padding(
+                    bottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
+                    top = 16.dp
+                )
         ) {
 
             // Confirmation Message -
@@ -90,9 +100,6 @@ fun DeleteAccountBottomSheet(
                 textColor = Color(0xFFDB5A5A),
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            // Button Row with "Yes, cancel my order" and "Back" options
-
-            Spacer(modifier = Modifier.height(vFactor(16)))
         }
     }
 }

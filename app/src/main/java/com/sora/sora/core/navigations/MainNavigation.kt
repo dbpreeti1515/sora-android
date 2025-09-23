@@ -81,13 +81,12 @@ fun MainNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = Dest.DashBoardScreen::class.toRoute(),
+        startDestination = Dest.Welcome::class.toRoute(),
         modifier = modifier
     ) {
         composable(Dest.OnboardingScreen::class.toRoute()) {
             OnboardingScreen()
         }
-
 
         composable(Dest.Welcome::class.toRoute()) {
             WelcomeScreen(

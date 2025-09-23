@@ -39,7 +39,10 @@ import com.sora.sora.core.CustomAppBar
 import com.sora.sora.core.customButtons.CustomButton
 import com.sora.sora.core.customText.CustomMontserratText
 import com.sora.sora.core.hFactor
+import com.sora.sora.core.navigations.Dest
+import com.sora.sora.core.navigations.NavigationManager
 import com.sora.sora.core.navigations.NavigationManager.navController
+import com.sora.sora.core.navigations.toRoute
 import com.sora.sora.core.vFactor
 import com.sora.sora.features.profile.widgets.DeleteAccountBottomSheet
 import com.sora.sora.ui.components.AppTextField2
@@ -201,6 +204,7 @@ fun EditProfileScreen() {
             onDismiss = { showBottomSheet.value = false },
             onCancelOrder = {
                 showBottomSheet.value = false
+                NavigationManager.navigateAndClearStack(Dest.SignIn::class.toRoute())
             }
         )
     }

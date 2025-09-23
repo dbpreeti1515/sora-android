@@ -1,6 +1,8 @@
 package com.sora.sora.features.category.screen
 
+import android.app.Activity
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -67,6 +69,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorFilter.Companion.tint
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.rememberPagerState
@@ -78,7 +81,8 @@ import com.sora.sora.features.category.CategoryDetailModel
 import com.sora.sora.features.dashboard.FancyPagerIndicator
 import com.sora.sora.ui.theme.PrimaryColorFaded
 import kotlinx.coroutines.delay
-
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 /** Working but there is no bottom bar**/
 
@@ -110,15 +114,15 @@ fun CategoryDetailScreen(categoryDetailModel : CategoryDetailModel) {
 
     // Header heights in dp
     val maxHeaderHeight = 170.dp
-    val minHeaderHeight = 80.dp
+    val minHeaderHeight = 100.dp
 
     // Teddy parameters
     val maxTeddySize = 100.dp
-    val minTeddySize = 45.dp
+    val minTeddySize = 55.dp
     val maxTeddyTopPadding = 85.dp
     val minTeddyTopPadding = 20.dp
     val maxTeddyStartPadding = 0.dp  // Initially at the center horizontally
-    val minTeddyStartPadding = -115.dp // Move it to the left
+    val minTeddyStartPadding = -105.dp // Move it to the left
 
     val maxTitleStartPadding = 0.dp
     val minTitleStartPadding = 20.dp
@@ -142,7 +146,7 @@ fun CategoryDetailScreen(categoryDetailModel : CategoryDetailModel) {
     val titleStartPadding by animateDpAsState(maxTitleStartPadding + (minTitleStartPadding - maxTitleStartPadding) * collapseFraction)
 
     // Animated Spacer height
-    val spacerHeight by animateDpAsState(45.dp - (12.dp * collapseFraction)) // Spacer height shrinks as we scroll
+    val spacerHeight by animateDpAsState(45.dp - (30.dp * collapseFraction)) // Spacer height shrinks as we scroll
 
     val scrollState = rememberScrollState()
 
@@ -159,43 +163,69 @@ fun CategoryDetailScreen(categoryDetailModel : CategoryDetailModel) {
         }
     }
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(bottom = 40.dp)) {
-        val topPadding = 22.dp
 
-        Column(
-            Modifier
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            themeColor.copy(alpha = 0.8f),        // Opaque at the top with 50% opacity
-//                        Color(0xFFFFFFFF),        // Opaque at the top
-                            themeColor.copy(alpha = 0f),  // Partially transparent mid-way
-                        ),
-                    )
-                )
-                .verticalScroll(scrollState)
-        ){
+    //stautus bar hide code
+    val context = LocalContext.current
+    val window = (context as Activity).window
 
-            Box(
+    DisposableEffect(Unit) {
+        // Hide system windows
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+
+        onDispose {
+            // Restore default when leaving this screen
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+            window.statusBarColor = android.graphics.Color.WHITE
+        }
+    }
+
+
+    Scaffold(
+        modifier = Modifier
+            .background(Color.White)
+            .fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0) // 👈 disables automatic padding
+    ){
+            paddingValues ->
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = 40.dp))
+        {
+            val topPadding = 22.dp
+
+            Column(
                 Modifier
-                    .fillMaxWidth()
-                    .height(headerHeight)
-            ) {
-                Box(modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = topPadding)) {
-                    // Top bar - fixed height with top padding
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                themeColor.copy(alpha = 0.8f),        // Opaque at the top with 50% opacity
+//                        Color(0xFFFFFFFF),        // Opaque at the top
+                                themeColor.copy(alpha = 0f),  // Partially transparent mid-way
+                            ),
+                        )
+                    )
+                    .verticalScroll(scrollState)
+            ){
 
-                    Row(
-                        Modifier
-                            .padding(horizontal = 16.dp)
-                            .fillMaxWidth()
-                            .padding(top = 30.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Back Button
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(headerHeight)
+                ) {
+                    Box(modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = topPadding)) {
+                        // Top bar - fixed height with top padding
+
+                        Row(
+                            Modifier
+                                .padding(horizontal = 16.dp)
+                                .fillMaxWidth()
+                                .padding(top = 30.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Back Button
 //                        Box(
 //                            modifier = Modifier
 //                                .size(45.dp)
@@ -233,160 +263,162 @@ fun CategoryDetailScreen(categoryDetailModel : CategoryDetailModel) {
 //                                    }
 //                            )
 //                        }
-                        // put this near the top of your composable (same scope as the app bar)
-                        var backEnabled by remember { mutableStateOf(true) }
-                        val interaction = remember { MutableInteractionSource() }
-                        val scope = rememberCoroutineScope()
+                            // put this near the top of your composable (same scope as the app bar)
+                            var backEnabled by remember { mutableStateOf(true) }
+                            val interaction = remember { MutableInteractionSource() }
+                            val scope = rememberCoroutineScope()
 
 // ...
+                            Box(
+                                modifier = Modifier
+                                    .size(45.dp)
+                                    .clip(CircleShape)
+                                    .background(themeColor2.copy(alpha = 0.1f), CircleShape)
+                                    .clickable(
+                                        enabled = backEnabled,
+                                        interactionSource = interaction,
+                                        indication = rememberRipple(
+                                            bounded = true,      // clip ripple to circle
+                                            radius = 30.dp,
+                                            color = themeColor2
+                                        )
+                                    ) {
+                                        if (!backEnabled) return@clickable
+                                        backEnabled = false
+
+                                        // Try to pop; if nothing to pop, do navigateUp()
+                                        val popped = navController?.popBackStack() ?: false
+                                        if (!popped) navController?.navigateUp()
+
+                                        // If this screen might remain visible (custom handling), re-enable after a short delay:
+                                        // scope.launch {
+                                        //     delay(350)
+                                        //     backEnabled = true
+                                        // }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = themeColor2,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+
+
+                            Spacer(Modifier.weight(1f))
+                            // Animated title
+                            CustomMontserratText(
+//                            text = "Toys & Plushies",
+                                text = categoryDetailModel.title,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF3A260C),
+                                modifier = Modifier
+                                    .padding(start = titleStartPadding)
+                                    .graphicsLayer {
+                                        alpha = 1f // Optionally animate alpha
+                                    }
+                            )
+                            Spacer(Modifier.weight(1f))
+                            // Cart
+                            Box(
+                                modifier = Modifier
+                                    .size(45.dp)
+                                    .clip(CircleShape)
+                                    .background(themeColor2.copy(alpha = 0.1f), CircleShape),
+                                contentAlignment = Alignment.Center
+
+                            ) {
+                                Icon(painter = painterResource(R.drawable.ic_empty_order), tint = themeColor2 ,modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .pointerInput(Unit) {
+                                        detectTapGestures(
+                                            onPress = { /* No animation on press */ },
+                                            onTap = {
+                                                navController.navigate(Dest.CartScreen::class.toRoute() + "?isBackButton=true")
+                                            }
+                                        )
+                                    }
+                                    .size(30.dp),
+                                    contentDescription = "Cart",
+                                )
+                            }
+                        }
+                        // Teddy Icon with animated transition to the left of the title
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(45.dp)
-                                .clip(CircleShape)
-                                .background(themeColor2.copy(alpha = 0.1f), CircleShape)
-                                .clickable(
-                                    enabled = backEnabled,
-                                    interactionSource = interaction,
-                                    indication = rememberRipple(
-                                        bounded = true,      // clip ripple to circle
-                                        radius = 30.dp,
-                                        color = themeColor2
-                                    )
-                                ) {
-                                    if (!backEnabled) return@clickable
-                                    backEnabled = false
-
-                                    // Try to pop; if nothing to pop, do navigateUp()
-                                    val popped = navController?.popBackStack() ?: false
-                                    if (!popped) navController?.navigateUp()
-
-                                    // If this screen might remain visible (custom handling), re-enable after a short delay:
-                                    // scope.launch {
-                                    //     delay(350)
-                                    //     backEnabled = true
-                                    // }
-                                },
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth() // Ensure it takes up the full width for centering
+                                .offset(
+                                    x = teddyStartPadding,
+                                    y = teddyTopPadding
+                                ) // Horizontal movement
+                                .graphicsLayer {
+                                    scaleX = teddyScale
+                                    scaleY = teddyScale
+                                    alpha = teddyAlpha
+                                }
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                painter = painterResource(id = categoryDetailModel.iconRes),
+                                contentDescription = "Teddy",
                                 tint = themeColor2,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(teddySize)
                             )
                         }
-
-
-                        Spacer(Modifier.weight(1f))
-                        // Animated title
-                        CustomMontserratText(
-//                            text = "Toys & Plushies",
-                            text = categoryDetailModel.title,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF3A260C),
-                            modifier = Modifier
-                                .padding(start = titleStartPadding)
-                                .graphicsLayer {
-                                    alpha = 1f // Optionally animate alpha
-                                }
-                        )
-                        Spacer(Modifier.weight(1f))
-                        // Cart
-                        Box(
-                            modifier = Modifier
-                                .size(35.dp)
-                                .clip(CircleShape)
-                                .background(themeColor.copy(alpha = 0.1f))
-                        ) {
-                            Icon(painter = painterResource(R.drawable.ic_empty_order), tint = themeColor2 ,modifier = Modifier
-                                .align(Alignment.Center)
-                                .pointerInput(Unit) {
-                                    detectTapGestures(
-                                        onPress = { /* No animation on press */ },
-                                        onTap = {
-                                            navController.navigate(Dest.CartScreen::class.toRoute() + "?isBackButton=true")
-
-                                        }
-                                    )
-                                }
-                                .size(30.dp),
-                                contentDescription = "Cart",
-                                )
-                        }
                     }
-                    // Teddy Icon with animated transition to the left of the title
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth() // Ensure it takes up the full width for centering
-                            .offset(
-                                x = teddyStartPadding,
-                                y = teddyTopPadding
-                            ) // Horizontal movement
-                            .graphicsLayer {
-                                scaleX = teddyScale
-                                scaleY = teddyScale
-                                alpha = teddyAlpha
-                            }
-                    ) {
-                        Icon(
-                            painter = painterResource(id = categoryDetailModel.iconRes),
-                            contentDescription = "Teddy",
-                            tint = themeColor2,
-                            modifier = Modifier.size(teddySize)
+                }
+
+                // Dynamic Spacer height as we scroll
+                Spacer(modifier = Modifier.height(spacerHeight)) // This spacer height shrinks as we scroll
+
+                // Filter Chips - pinned at bottom
+                LazyRow(
+                    modifier = Modifier
+                        .padding(start = 16.dp, bottom = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(filters) { filter ->
+                        FilterChips(
+                            text = filter,
+                            isSelected = filter == selectedFilter,
+                            themeColor = themeColor,
+                            onClick = { selectedFilter = filter }
                         )
                     }
                 }
+
+                CategoryResultRow(resultCount = products.size)
+                //            CategoryResultRow(resultCount = products.size, onApplyFilter = { _, _, _, _ -> })
+                Spacer(modifier = Modifier.height(10.dp))
+
             }
 
-            // Dynamic Spacer height as we scroll
-            Spacer(modifier = Modifier.height(spacerHeight)) // This spacer height shrinks as we scroll
 
-            // Filter Chips - pinned at bottom
-            LazyRow(
-                modifier = Modifier
-                    .padding(start = 16.dp, bottom = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+            // Product grid scrollable content
+            LazyVerticalGrid(
+                state = gridState,
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize()
             ) {
-                items(filters) { filter ->
-                    FilterChips(
-                        text = filter,
-                        isSelected = filter == selectedFilter,
-                        themeColor = themeColor,
-                        onClick = { selectedFilter = filter }
-                    )
+
+                items(products) { product ->
+                    var qty by remember { mutableIntStateOf(0) }
+                    ProductCard(product = product,  onFavorite = { /* … */ },
+                        onShare = { /* … */ },
+                        onAddToCart = { qty++ },
+                        onRemoveFromCart = { if (qty > 0) qty-- },
+                        color = themeColor,
+                        quantity = qty)
                 }
+
             }
-
-            CategoryResultRow(resultCount = products.size)
-            //            CategoryResultRow(resultCount = products.size, onApplyFilter = { _, _, _, _ -> })
-            Spacer(modifier = Modifier.height(10.dp))
-
-        }
-
-
-
-        // Product grid scrollable content
-        LazyVerticalGrid(
-            state = gridState,
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-
-            items(products) { product ->
-                var qty by remember { mutableIntStateOf(0) }
-                ProductCard(product = product,  onFavorite = { /* … */ },
-                    onShare = { /* … */ },
-                    onAddToCart = { qty++ },
-                    onRemoveFromCart = { if (qty > 0) qty-- },
-                    color = themeColor,
-                    quantity = qty)
-            }
-
         }
     }
 }

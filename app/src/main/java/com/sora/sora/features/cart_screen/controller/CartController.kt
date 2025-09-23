@@ -1,12 +1,12 @@
 package com.sora.sora.features.cart_screen.controller
 
-import androidx.compose.runtime.mutableStateOf
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
-class CartController {
+// Making it an object → only one instance exists
+object CartController {
 
     // StateFlow for whether the cart is empty or not
     private val _isEmptyStateTrue = MutableStateFlow(false)
@@ -21,5 +21,15 @@ class CartController {
         delay(1000) // Simulate network delay
         _isEmptyStateTrue.value = !_isEmptyStateTrue.value  // Toggle cart empty state
         _isRefreshing.value = false
+    }
+
+    fun setEmptyState(isEmpty: Boolean) {
+        _isEmptyStateTrue.value = isEmpty
+        Log.d("MyTag", "setEmptyState: ${_isEmptyStateTrue.value}")
+    }
+
+    fun toggleEmptyState() {
+        _isEmptyStateTrue.value = !_isEmptyStateTrue.value
+        Log.d("CartController", "toggleEmptyState: ${_isEmptyStateTrue.value}")
     }
 }

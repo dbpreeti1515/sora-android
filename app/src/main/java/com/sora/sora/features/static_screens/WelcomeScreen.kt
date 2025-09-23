@@ -65,10 +65,9 @@ fun WelcomeScreen(
                 textColor = PrimaryColor,
                 onClick = onSignupClick,
                 backgroundColor = PrimaryColor100,
-                modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(1.dp))
             TextButton(
                 onClick = onSkipClick,
                 modifier = Modifier

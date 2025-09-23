@@ -573,7 +573,7 @@ fun ProductCard(
     }
 ) {
     val context = LocalContext.current // Correctly accessed inside composable
-    val cardWidth = 200.dp
+    val cardWidth = 210.dp
     val cardHeight = 285.dp
     var isFavourite by remember { mutableStateOf(isFavoriteScreen) }
     val iconSize = 36.dp
