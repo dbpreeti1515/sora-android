@@ -81,7 +81,7 @@ fun MainNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = Dest.Welcome::class.toRoute(),
+        startDestination = Dest.SplashScreen::class.toRoute(),
         modifier = modifier
     ) {
         composable(Dest.OnboardingScreen::class.toRoute()) {
